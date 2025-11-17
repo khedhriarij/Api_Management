@@ -1,0 +1,5 @@
+package com.gestion_api.gestion_api.exception;
+
+public class GlobalExceptionHandler {
+
+}

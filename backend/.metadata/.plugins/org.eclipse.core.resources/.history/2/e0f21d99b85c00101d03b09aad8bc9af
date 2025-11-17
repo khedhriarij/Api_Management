@@ -1,0 +1,106 @@
+package com.gestion_api.gestion_api.controller;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.annotation.*;
+
+import com.gestion_api.gestion_api.exception.ApiErrorResponse;
+import com.gestion_api.gestion_api.modele.api;
+import com.gestion_api.gestion_api.service.ApiService;
+import com.gestion_api.gestion_api.utilities.Tools;
+import com.gestion_api.gestion_api.utilities.Validation;
+
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+
+@RestController
+@RequestMapping("/api")
+@AllArgsConstructor
+public class ApiController {
+
+    @Autowired
+    ApiService apiService;
+
+    @PostMapping("/create")
+    public ResponseEntity<?> create(@RequestBody api api) {
+      
+    	Validation.verifieApi(api.getDateCreation()); 
+
+        
+        api createdApi = apiService.creer(api);
+        return ResponseEntity.ok(createdApi);
+    }
+
+   
+    @GetMapping("/read")
+    public ResponseEntity<List<api>> read() {
+        return ResponseEntity.ok(apiService.lire());
+    }
+
+   
+    @PutMapping("/update/{id}")
+    public ResponseEntity<?> update(@PathVariable String id, @Valid @RequestBody api api, BindingResult result) {
+        if (result.hasErrors()) {
+            List<String> errors = result.getAllErrors().stream()
+                .map(ObjectError::getDefaultMessage)
+                .collect(Collectors.toList());
+            return ResponseEntity.badRequest().body(errors);
+        }
+
+        if (!Tools.verifParametre(id)) {
+            throw new NumberFormatException();
+        }
+
+        Long idLong = Long.parseLong(id);
+        api updatedApi = apiService.modifier(idLong, api);
+        return ResponseEntity.ok(updatedApi);
+    }
+
+
+
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<ApiErrorResponse> delete(@PathVariable String id) {
+        if (!Tools.verifParametre(id)) {
+            throw new NumberFormatException();
+        }
+
+        Long idLong = Long.parseLong(id);
+
+       
+        if (!apiService.existeParId(idLong)) {
+            ApiErrorResponse errorResponse = new ApiErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "L'API avec l'ID = " + idLong + " n'existe pas"
+            );
+            return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+        }
+
+        apiService.supprimer(idLong);
+
+        ApiErrorResponse response = new ApiErrorResponse(
+            HttpStatus.OK.value(),
+            "L'API avec l'ID = " + idLong + " a été supprimée avec succès"
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+
+  
+ 
+    
+        
+
+
+
+
+
+
+}

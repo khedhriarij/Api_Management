@@ -1,0 +1,14 @@
+package com.gestion_api.gestion_api.service;
+
+import java.util.List;
+
+import com.gestion_api.gestion_api.modele.api;
+
+public interface ApiService {
+	api creer(api api);
+	List<api> lire();
+	api modifier(long id,api api);
+	String supprimer(long id);
+	
+
+}

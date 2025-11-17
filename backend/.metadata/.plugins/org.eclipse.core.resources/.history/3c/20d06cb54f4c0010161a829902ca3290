@@ -1,0 +1,49 @@
+package com.gestion_api.gestion_api.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.gestion_api.gestion_api.modele.api;
+import com.gestion_api.gestion_api.repository.ApiRepository;
+ 
+
+import lombok.AllArgsConstructor;
+@Service
+@AllArgsConstructor
+public class ApiServiceImpl implements ApiService {
+	private final ApiRepository apiRepository;
+
+	@Override
+	public api creer(api api) {
+		
+		return apiRepository.save(api);
+	}
+
+	@Override
+	public List<api> lire() {
+		
+		return apiRepository.findAll();
+	}
+
+	@Override
+	public Api modifier(Long id, api api) {
+	    return apiRepository.findById(id)
+	        .map(a -> {
+	            a.setNom(api.getNom());
+	            a.setDescription(api.getDescription());
+	            a.setVersion(api.getVersion());
+	            a.setEndpoint(api.getEndpoint());
+	            return apiRepository.save(a);
+	        })
+	        .orElseThrow(() -> new RuntimeException("Api non trouvée !"));
+	}
+
+	@Override
+	public String supprimer(long id) {
+	    apiRepository.deleteById(id);
+	    return "Api supprimée !";
+	}
+
+
+}
